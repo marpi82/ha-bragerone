@@ -203,6 +203,7 @@ async def test_iter_and_setup_create_alarm_sensors(hass: HomeAssistant) -> None:
 
     info = entity.device_info
     assert info is not None
+    info = info.as_dict()
     assert (DOMAIN, "DEV1") in info["identifiers"]
     assert info.get("manufacturer") == "BragerOne"
 
