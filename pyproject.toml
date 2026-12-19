@@ -78,7 +78,7 @@ test = [
   "aioresponses>=0.7.8,<0.8.0",
   "packaging>=24.1,<27.0.0",
   "pytest-homeassistant>=2026.11.0",
-  "diff-cover>=11.0.0,<11.1.0",
+  "diff-cover>=12.0.0,<12.1.0",
 ]
 
 # ---------------- Ruff (formatter + linter) ----------------
