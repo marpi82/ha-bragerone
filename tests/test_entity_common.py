@@ -462,7 +462,7 @@ def test_device_info_from_descriptor_builds_registry_payload() -> None:
             "module_version": "1.2.3",
         },
     )
-    info = device_info_from_descriptor(descriptor, domain=DOMAIN)
+    info = device_info_from_descriptor(descriptor, domain=DOMAIN).as_dict()
     assert info["identifiers"] == {(DOMAIN, "DEV9")}
     assert info["manufacturer"] == "BragerOne"
     assert info["name"] == "boiler"
@@ -503,7 +503,7 @@ async def test_device_info_from_descriptor_groups_by_menu_when_enabled(hass: Hom
         grouping=DEVICE_GROUPING_BY_MENU,
         hass=hass,
         config_entry_id=entry.entry_id,
-    )
+    ).as_dict()
     assert info["identifiers"] == {(DOMAIN, "DEV9:modules.menu.thermostats")}
     assert info["name"] == "Menu termostatów"
     assert info["via_device_id"] == parent.id
@@ -514,7 +514,7 @@ async def test_device_info_from_descriptor_groups_by_menu_when_enabled(hass: Hom
 def test_device_info_from_descriptor_group_mode_keeps_parent_without_menu_key() -> None:
     descriptor = writable_parameter_descriptor(devid="DEV9", symbol="TEMP")
     descriptor.update({"module_name": "boiler", "module_title": "Boiler module"})
-    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU)
+    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU).as_dict()
     assert info["identifiers"] == {(DOMAIN, "DEV9")}
     assert "via_device" not in info
     assert "via_device_id" not in info
@@ -530,7 +530,7 @@ def test_device_info_group_by_menu_without_hass_omits_via_link() -> None:
             "menu_group_title": "Menu termostatów",
         },
     )
-    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU)
+    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU).as_dict()
     assert info["identifiers"] == {(DOMAIN, "DEV9:modules.menu.thermostats")}
     assert "via_device" not in info
     assert "via_device_id" not in info
@@ -545,7 +545,7 @@ def test_device_info_flat_ignores_menu_key() -> None:
             "menu_title": "Kocioł",
         },
     )
-    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_FLAT)
+    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_FLAT).as_dict()
     assert info["identifiers"] == {(DOMAIN, "DEV9")}
     assert info["name"] == "boiler"
 
@@ -560,7 +560,7 @@ def test_device_info_group_mode_uses_panel_path_leaf_without_menu_title() -> Non
             "panel_path": "Termostaty/Zawór 1",
         },
     )
-    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU)
+    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU).as_dict()
     assert info["identifiers"] == {(DOMAIN, "DEV9:modules.menu.valve1")}
     # Without menu_group_title, first panel_path segment is the device name.
     assert info["name"] == "Termostaty"
@@ -569,13 +569,13 @@ def test_device_info_group_mode_uses_panel_path_leaf_without_menu_title() -> Non
 def test_device_info_group_mode_falls_back_to_menu_key_then_menu() -> None:
     descriptor = writable_parameter_descriptor(devid="DEV9", symbol="TEMP")
     descriptor.update({"module_name": "boiler", "menu_key": "modules.menu.dhw"})
-    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU)
+    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU).as_dict()
     assert info["name"] == "modules.menu.dhw"
 
     descriptor_empty = writable_parameter_descriptor(devid="DEV9", symbol="TEMP")
     descriptor_empty.update({"module_name": "boiler", "menu_key": "  "})
     # Empty menu_key keeps the entity on the parent device.
-    info_parent = device_info_from_descriptor(descriptor_empty, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU)
+    info_parent = device_info_from_descriptor(descriptor_empty, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU).as_dict()
     assert info_parent["identifiers"] == {(DOMAIN, "DEV9")}
 
 
@@ -588,7 +588,7 @@ def test_device_info_group_mode_slash_only_panel_path_keeps_path() -> None:
             "panel_path": "/",
         },
     )
-    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU)
+    info = device_info_from_descriptor(descriptor, domain=DOMAIN, grouping=DEVICE_GROUPING_BY_MENU).as_dict()
     assert info["name"] == "/"
 
 
@@ -607,7 +607,7 @@ def test_module_parent_device_info_rejects_non_dict_meta() -> None:
         domain=DOMAIN,
         modules_meta={"DEV9": "not-a-dict"},  # type: ignore[dict-item]
         sample_descriptor={"module_name": "from-desc"},
-    )
+    ).as_dict()
     assert info["name"] == "from-desc"
 
 
@@ -619,7 +619,7 @@ def test_module_parent_device_info_prefers_modules_meta() -> None:
         domain=DOMAIN,
         modules_meta={"DEV9": {"name": "DasPell", "title": "HT DasPell GL 37kW", "version": "V2.08"}},
         sample_descriptor=descriptor,
-    )
+    ).as_dict()
     assert info["identifiers"] == {(DOMAIN, "DEV9")}
     assert info["name"] == "DasPell"
     assert info["model"] == "HT DasPell GL 37kW"
@@ -1032,7 +1032,7 @@ async def test_device_info_omits_via_when_parent_device_missing(hass: HomeAssist
         grouping=DEVICE_GROUPING_BY_MENU,
         hass=hass,
         config_entry_id=entry.entry_id,
-    )
+    ).as_dict()
     assert info["identifiers"] == {(DOMAIN, "DEV9:modules.menu.thermostats")}
     assert "via_device" not in info
     assert "via_device_id" not in info

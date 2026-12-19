@@ -61,7 +61,7 @@ async def test_async_setup_adds_cloud_session_sensor(hass: HomeAssistant) -> Non
     assert entity._attr_device_class == BinarySensorDeviceClass.CONNECTIVITY
     assert entity._attr_entity_category == EntityCategory.DIAGNOSTIC
     assert entity._attr_translation_key == "cloud_session"
-    info = entity.device_info
+    info = entity.device_info.as_dict()
     assert (DOMAIN, f"entry:{entry.entry_id}") in info["identifiers"]
     assert info["entry_type"] == DeviceEntryType.SERVICE
 

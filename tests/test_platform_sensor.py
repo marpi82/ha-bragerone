@@ -62,7 +62,7 @@ async def test_sensor_entity_identity_and_device_info(hass: HomeAssistant) -> No
     assert entity._attr_device_class == SensorDeviceClass.TEMPERATURE
     assert entity._attr_state_class == SensorStateClass.MEASUREMENT
     assert entity._attr_entity_registry_enabled_default is True
-    assert entity.device_info["identifiers"] == {(DOMAIN, "DEV1")}
+    assert entity.device_info.as_dict()["identifiers"] == {(DOMAIN, "DEV1")}
 
 
 @pytest.mark.asyncio

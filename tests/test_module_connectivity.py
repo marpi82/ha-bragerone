@@ -222,6 +222,7 @@ async def test_async_setup_adds_connectivity_sensor(hass: HomeAssistant) -> None
     assert entity._attr_unique_id.endswith("_dev1_connectivity_binary")
     info = entity.device_info
     assert info is not None
+    info = info.as_dict()
     assert (DOMAIN, "DEV1") in info["identifiers"]
     assert "via_device" not in info
     assert info.get("name") == "Boiler"
@@ -255,6 +256,7 @@ async def test_async_setup_connectivity_on_parent_in_group_by_menu(hass: HomeAss
     assert len(connectivity) == 1
     info = connectivity[0].device_info
     assert info is not None
+    info = info.as_dict()
     assert (DOMAIN, "DEV1") in info["identifiers"]
     assert "via_device" not in info
     assert (DOMAIN, "DEV1:module.connection") not in info.get("identifiers", set())
